@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Underwriting — C&W L&I</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #060a0f;
+  --panel: #0b1219;
+  --panel2: #0f1822;
+  --border: #182434;
+  --accent: #c8922a;
+  --accent-glow: rgba(200,146,42,0.10);
+  --accent-dim: rgba(200,146,42,0.25);
+  --text: #7a94aa;
+  --text-bright: #d4e4f0;
+  --text-dim: #354d60;
+  --data: #e8f2ff;
+  --green: #29b87a;
+  --red: #e04040;
+  --yellow: #d4a843;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Barlow', sans-serif;
+  --display: 'Bebas Neue', cursive;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+.hdr {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.hdr-left { display: flex; align-items: baseline; gap: 14px; }
+.hdr-title {
+  font-family: var(--display);
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: var(--text-bright);
+  line-height: 1;
+}
+.hdr-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.hdr-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 3px 10px;
+  border: 1px solid var(--accent-dim);
+  color: var(--accent);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* ── Deal Type Tabs ── */
+.tabs {
+  display: flex;
+  padding: 8px 18px 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  gap: 0;
+}
+.tab {
+  padding: 6px 18px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: none;
+  margin-bottom: -1px;
+  background: none;
+  transition: color 0.15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--bg);
+  border-bottom-color: var(--bg);
+}
+
+/* ── Layout ── */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ── Inputs Panel ── */
+.inp-panel {
+  width: 285px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+.inp-section { border-bottom: 1px solid var(--border); padding: 12px 14px; }
+.inp-section-ttl {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inp-section-ttl::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--accent-dim);
+}
+.inp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.inp-lbl {
+  font-size: 11px;
+  color: var(--text);
+  flex: 1;
+  white-space: nowrap;
+}
+.inp-unit {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  width: 26px;
+  text-align: right;
+  flex-shrink: 0;
+}
+input[type="number"] {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--data);
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 7px;
+  width: 82px;
+  text-align: right;
+  outline: none;
+  transition: border-color 0.15s;
+  -moz-appearance: textfield;
+  flex-shrink: 0;
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+input:focus { border-color: var(--accent); }
+
+/* ── Outputs Panel ── */
+.out-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--border);
+}
+.card.accent::before { background: var(--accent); }
+.card.green-top::before { background: var(--green); }
+.card.red-top::before { background: var(--red); }
+
+.c-ttl {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.c-val {
+  font-family: var(--display);
+  font-size: 26px;
+  color: var(--data);
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+.c-val.green { color: var(--green); }
+.c-val.amber { color: var(--accent); }
+.c-val.red { color: var(--red); }
+.c-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.span-all { grid-column: 1 / -1; }
+.span-2   { grid-column: span 2; }
+
+/* ── Section label dividers ── */
+.divider {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── Detail tables ── */
+.dtbl { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10px; }
+.dtbl td { padding: 3px 0; border-bottom: 1px solid rgba(24,36,52,0.6); }
+.dtbl td:last-child { text-align: right; color: var(--data); }
+.dtbl tr.tot td {
+  color: var(--text-bright);
+  font-weight: 500;
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  padding-top: 5px;
+}
+.neg { color: var(--red) !important; }
+
+/* ── Sensitivity grid ── */
+.sgrid { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10px; }
+.sgrid th {
+  background: var(--panel2);
+  color: var(--text-dim);
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.sgrid th.rh { text-align: left; min-width: 72px; }
+.sgrid td {
+  padding: 4px 8px;
+  text-align: center;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.sgrid td.rl {
+  text-align: left;
+  color: var(--text-dim);
+  background: var(--panel2);
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sgrid td.base { background: var(--accent-glow); color: var(--accent); font-weight: 500; }
+.ih { color: var(--green); }
+.im { color: var(--yellow); }
+.il { color: var(--red); }
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-title">UNDERWRITE</div>
+    <div class="hdr-sub">Atlanta Industrial · I-85N Corridor</div>
+  </div>
+  <div class="hdr-badge">C&W · L&I Services</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" data-type="vacant"    onclick="setType(this)">Vacant Acquisition</button>
+  <button class="tab"        data-type="slb"       onclick="setType(this)">Sale-Leaseback</button>
+  <button class="tab"        data-type="owneruser" onclick="setType(this)">Owner-User</button>
+</div>
+
+<div class="main">
+
+  <!-- ══ INPUTS ══ -->
+  <div class="inp-panel">
+
+    <div class="inp-section">
+      <div class="inp-section-ttl">Property</div>
+      <div class="inp-row">
+        <span class="inp-lbl">Building SF</span>
+        <input type="number" id="sf" value="75000" oninput="recalc()">
+        <span class="inp-unit">SF</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Purchase Price ($)</span>
+        <input type="number" id="pp" value="6000000" oninput="recalc()">
+        <span class="inp-unit">$</span>
+      </div>
+    </div>
+
+    <div class="inp-section">
+      <div class="inp-section-ttl">Income</div>
+      <div class="inp-row">
+        <span class="inp-lbl">Market Rent</span>
+        <input type="number" id="rent" value="8.50" step="0.25" oninput="recalc()">
+        <span class="inp-unit">$/SF</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Vacancy</span>
+        <input type="number" id="vac" value="10" step="1" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">OpEx (% of EGI)</span>
+        <input type="number" id="opex" value="5" step="1" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Rent Growth / yr</span>
+        <input type="number" id="rg" value="2.5" step="0.5" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+    </div>
+
+    <div class="inp-section" id="lcSection">
+      <div class="inp-section-ttl">Lease-Up Costs</div>
+      <div class="inp-row">
+        <span class="inp-lbl">TI Allowance</span>
+        <input type="number" id="ti" value="2.50" step="0.50" oninput="recalc()">
+        <span class="inp-unit">$/SF</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Leasing Commission</span>
+        <input type="number" id="lc" value="4" step="0.5" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Lease Term</span>
+        <input type="number" id="lt" value="5" step="1" oninput="recalc()">
+        <span class="inp-unit">yrs</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Soft Costs</span>
+        <input type="number" id="sc" value="125000" oninput="recalc()">
+        <span class="inp-unit">$</span>
+      </div>
+    </div>
+
+    <div class="inp-section">
+      <div class="inp-section-ttl">Debt</div>
+      <div class="inp-row">
+        <span class="inp-lbl">LTV</span>
+        <input type="number" id="ltv" value="65" step="5" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Interest Rate</span>
+        <input type="number" id="ir" value="7.00" step="0.25" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Amortization</span>
+        <input type="number" id="am" value="25" step="5" oninput="recalc()">
+        <span class="inp-unit">yrs</span>
+      </div>
+    </div>
+
+    <div class="inp-section">
+      <div class="inp-section-ttl">Exit / Returns</div>
+      <div class="inp-row">
+        <span class="inp-lbl">Exit Cap Rate</span>
+        <input type="number" id="ec" value="6.75" step="0.25" oninput="recalc()">
+        <span class="inp-unit">%</span>
+      </div>
+      <div class="inp-row">
+        <span class="inp-lbl">Hold Period</span>
+        <input type="number" id="hp" value="5" step="1" oninput="recalc()">
+        <span class="inp-unit">yrs</span>
+      </div>
+    </div>
+
+  </div><!-- /inp-panel -->
+
+  <!-- ══ OUTPUTS ══ -->
+  <div class="out-panel" id="out"></div>
+
+</div><!-- /main -->
+
+<script>
+let dealType = 'vacant';
+
+const DEFAULTS = {
+  vacant:    { vac: 10, ti: 2.50, lc: 4, ltv: 65, rent: 8.50 },
+  slb:       { vac: 0,  ti: 0,    lc: 2, ltv: 65, rent: 8.50 },
+  owneruser: { vac: 0,  ti: 1.00, lc: 3, ltv: 75, rent: 8.50 }
+};
+
+function setType(btn) {
+  dealType = btn.dataset.type;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const d = DEFAULTS[dealType];
+  Object.entries(d).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  document.getElementById('lcSection').style.display = dealType === 'slb' ? 'none' : '';
+  recalc();
+}
+
+/* ── Formatting ── */
+const $ = v => (!isFinite(v) || isNaN(v)) ? '—' : '$' + Math.round(v).toLocaleString();
+const psf = v => (!isFinite(v) || isNaN(v)) ? '—' : '$' + v.toFixed(2) + '/SF';
+const pct = v => (!isFinite(v) || isNaN(v)) ? '—' : v.toFixed(2) + '%';
+const x   = v => (!isFinite(v) || isNaN(v)) ? '—' : v.toFixed(2) + 'x';
+const ok  = v => isFinite(v) && !isNaN(v);
+
+/* ── IRR (Newton-Raphson) ── */
+function irr(cfs, guess = 0.15) {
+  let r = guess;
+  for (let i = 0; i < 2000; i++) {
+    let npv = 0, d = 0;
+    for (let t = 0; t < cfs.length; t++) {
+      const p = Math.pow(1 + r, t);
+      npv += cfs[t] / p;
+      d   -= t * cfs[t] / (p * (1 + r));
+    }
+    if (Math.abs(d) < 1e-14) break;
+    const nr = r - npv / d;
+    if (Math.abs(nr - r) < 1e-9) return nr * 100;
+    r = nr;
+    if (r < -0.99 || r > 100) return NaN;
+  }
+  return NaN;
+}
+
+/* ── Annual debt service ── */
+function ads(loan, annualRate, amortYrs) {
+  if (loan === 0) return 0;
+  const r = annualRate / 12;
+  const N = amortYrs * 12;
+  if (r === 0) return (loan / N) * 12;
+  return loan * r * Math.pow(1+r, N) / (Math.pow(1+r, N) - 1) * 12;
+}
+
+/* ── Remaining loan balance ── */
+function balance(loan, annualRate, amortYrs, yrsElapsed) {
+  const r = annualRate / 12;
+  const N = amortYrs * 12;
+  const k = Math.min(yrsElapsed * 12, N);
+  if (r === 0) return loan * (1 - k / N);
+  return loan * (Math.pow(1+r,N) - Math.pow(1+r,k)) / (Math.pow(1+r,N) - 1);
+}
+
+/* ── Core underwriting engine ── */
+function uw(inp) {
+  const { sf, pp, rent, vac, opex, rg, ti, lc, lt, sc, ltv, ir, am, ec, hp, type } = inp;
+
+  const PGI  = sf * rent;
+  const vacL = PGI * vac / 100;
+  const EGI  = PGI - vacL;
+  const opEx = EGI * opex / 100;
+  const NOI  = EGI - opEx;
+
+  const capVal   = NOI / (ec / 100);
+  const goCap    = pp > 0 ? NOI / pp * 100 : 0;
+  const pricePSF = pp / sf;
+  const capPSF   = capVal / sf;
+
+  const TI   = type === 'slb' ? 0 : sf * ti;
+  const LC   = type === 'slb' ? 0 : (EGI * lt) * (lc / 100);
+  const SC   = type === 'slb' ? 0 : sc;
+  const lcTot = TI + LC + SC;
+
+  const basis    = pp + lcTot;
+  const basisPSF = basis / sf;
+
+  const loan    = pp * ltv / 100;
+  const equity  = basis - loan;
+  const DS      = ads(loan, ir / 100, am);
+  const DSCR    = DS > 0 ? NOI / DS : Infinity;
+  const cfADS   = NOI - DS;
+  const CoC     = equity > 0 ? cfADS / equity * 100 : 0;
+  const brkEven = PGI > 0 ? DS / PGI * 100 : 0;
+  const dbtYld  = loan > 0 ? NOI / loan * 100 : 0;
+
+  const exitNOI  = NOI * Math.pow(1 + rg / 100, hp);
+  const exitVal  = exitNOI / (ec / 100);
+  const saleCost = exitVal * 0.03;
+  const loanPO   = balance(loan, ir / 100, am, hp);
+  const exitProc = exitVal - saleCost - loanPO;
+
+  const cfs = [-equity, ...Array(hp - 1).fill(cfADS), cfADS + exitProc];
+  const IRR = irr(cfs);
+
+  const totOut = cfADS * hp + exitProc;
+  const EM     = equity > 0 ? totOut / equity : 0;
+
+  return { PGI, vacL, EGI, opEx, NOI, capVal, goCap, pricePSF, capPSF,
+           TI, LC, SC, lcTot, basis, basisPSF,
+           loan, equity, DS, DSCR, cfADS, CoC, brkEven, dbtYld,
+           exitVal, exitProc, IRR, EM };
+}
+
+/* ── Get inputs from DOM ── */
+function inp() {
+  const g = id => +(document.getElementById(id).value) || 0;
+  return { sf: g('sf'), pp: g('pp'), rent: g('rent'), vac: g('vac'), opex: g('opex'), rg: g('rg'),
+           ti: g('ti'), lc: g('lc'), lt: g('lt') || 5, sc: g('sc'),
+           ltv: g('ltv'), ir: g('ir'), am: g('am') || 25, ec: g('ec'), hp: g('hp') || 5,
+           type: dealType };
+}
+
+/* ── Color helpers ── */
+function irrCls(v) { return !ok(v) ? '' : v >= 18 ? 'green' : v >= 13 ? 'amber' : 'red'; }
+function irrSensCls(v) { return !ok(v) ? '' : v >= 18 ? 'ih' : v >= 13 ? 'im' : 'il'; }
+function emSensCls(v)  { return !ok(v) ? '' : v >= 2.0 ? 'ih' : v >= 1.5 ? 'im' : 'il'; }
+function cardTop(v, good, warn) { return !ok(v) ? '' : v >= good ? 'green-top' : v >= warn ? 'accent' : 'red-top'; }
+function dscrCls(v) { return !ok(v) ? '' : v >= 1.25 ? 'var(--green)' : v >= 1.0 ? 'var(--yellow)' : 'var(--red)'; }
+
+/* ── Sensitivity table ── */
+function sensTable(i, R) {
+  const rentBase = i.rent;
+  const capBase  = i.ec;
+  const rents = [rentBase*0.9, rentBase*0.95, rentBase, rentBase*1.05, rentBase*1.10];
+  const caps  = [capBase-0.50, capBase-0.25, capBase,  capBase+0.25,  capBase+0.50];
+  const rlbls = ['-10%','-5%','Base','+5%','+10%'];
+
+  const hdrs = caps.map(c => `<th>${c.toFixed(2)}%</th>`).join('');
+  const rows = rents.map((r, ri) => {
+    const cells = caps.map((c, ci) => {
+      const v = uw({ ...i, rent: r, exitCap: c, ec: c }).IRR;
+      const base = ri === 2 && ci === 2;
+      const cls = base ? 'base' : irrSensCls(v);
+      return `<td class="${cls}">${ok(v) ? v.toFixed(1)+'%' : '—'}</td>`;
+    }).join('');
+    return `<tr>
+      <td class="rl">${rlbls[ri]}<br><span style="color:var(--text);font-size:10px">$${r.toFixed(2)}</span></td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  return `<table class="sgrid">
+    <thead><tr><th class="rh">Rent / Exit Cap</th>${hdrs}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+/* ── Equity Multiple sensitivity table ── */
+function emSensTable(i) {
+  const rentBase = i.rent;
+  const capBase  = i.ec;
+  const rents = [rentBase*0.9, rentBase*0.95, rentBase, rentBase*1.05, rentBase*1.10];
+  const caps  = [capBase-0.50, capBase-0.25, capBase,  capBase+0.25,  capBase+0.50];
+  const rlbls = ['-10%','-5%','Base','+5%','+10%'];
+
+  const hdrs = caps.map(c => `<th>${c.toFixed(2)}%</th>`).join('');
+  const rows = rents.map((r, ri) => {
+    const cells = caps.map((c, ci) => {
+      const v = uw({ ...i, rent: r, ec: c }).EM;
+      const base = ri === 2 && ci === 2;
+      const cls = base ? 'base' : emSensCls(v);
+      return `<td class="${cls}">${ok(v) ? v.toFixed(2)+'x' : '—'}</td>`;
+    }).join('');
+    return `<tr>
+      <td class="rl">${rlbls[ri]}<br><span style="color:var(--text);font-size:10px">$${r.toFixed(2)}</span></td>
+      ${cells}
+    </tr>`;
+  }).join('');
+
+  return `<table class="sgrid">
+    <thead><tr><th class="rh">Rent / Exit Cap</th>${hdrs}</tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+/* ── Main render ── */
+function recalc() {
+  const i = inp();
+  const R = uw(i);
+
+  const iCls  = irrCls(R.IRR);
+  const emCls = ok(R.EM) ? (R.EM >= 1.5 ? 'green' : 'red') : '';
+  const cocCls = ok(R.CoC) ? (R.CoC >= 6 ? 'green' : R.CoC >= 3 ? 'amber' : 'red') : '';
+  const beCls  = ok(R.brkEven) ? (R.brkEven <= 80 ? 'green' : R.brkEven <= 92 ? 'amber' : 'red') : '';
+
+  const dscrFmt = ok(R.DSCR) && isFinite(R.DSCR) ? R.DSCR.toFixed(2)+'x' : '—';
+
+  document.getElementById('out').innerHTML = `
+
+    <!-- ── Returns ── -->
+    <div class="divider">Returns</div>
+
+    <div class="card ${cardTop(R.IRR, 18, 13)} accent">
+      <div class="c-ttl">Levered IRR</div>
+      <div class="c-val ${iCls}">${ok(R.IRR) ? R.IRR.toFixed(1)+'%' : '—'}</div>
+      <div class="c-sub">Target: 15–20%+</div>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl">Equity Multiple</div>
+      <div class="c-val ${emCls}">${x(R.EM)}</div>
+      <div class="c-sub">Min threshold: 1.5x</div>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl">Cash-on-Cash (Yr 1)</div>
+      <div class="c-val ${cocCls}">${pct(R.CoC)}</div>
+      <div class="c-sub">Equity: ${$(R.equity)}</div>
+    </div>
+
+    <!-- ── Valuation ── -->
+    <div class="divider">Valuation</div>
+
+    <div class="card">
+      <div class="c-ttl">Going-In Cap Rate</div>
+      <div class="c-val amber">${pct(R.goCap)}</div>
+      <div class="c-sub">Exit Cap: ${pct(i.ec)}</div>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl">Stabilized NOI</div>
+      <div class="c-val">${$(R.NOI)}</div>
+      <div class="c-sub">${psf(R.NOI / i.sf)}</div>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl">Cap Value (Stabilized)</div>
+      <div class="c-val">${$(R.capVal)}</div>
+      <div class="c-sub">${psf(R.capPSF)}</div>
+    </div>
+
+    <!-- ── Income & Debt ── -->
+    <div class="divider">Income & Debt</div>
+
+    <div class="card span-2">
+      <div class="c-ttl" style="margin-bottom:8px">Income Summary</div>
+      <table class="dtbl">
+        <tr><td>Potential Gross Income (PGI)</td><td>${$(R.PGI)}</td></tr>
+        <tr><td>Vacancy Loss (${i.vac}%)</td><td class="neg">– ${$(R.vacL)}</td></tr>
+        <tr><td>Effective Gross Income (EGI)</td><td>${$(R.EGI)}</td></tr>
+        <tr><td>Operating Expenses (${i.opex}% EGI)</td><td class="neg">– ${$(R.opEx)}</td></tr>
+        <tr class="tot"><td>Net Operating Income (NOI)</td><td>${$(R.NOI)}</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl" style="margin-bottom:8px">Debt Coverage</div>
+      <table class="dtbl">
+        <tr><td>Loan Amount</td><td>${$(R.loan)}</td></tr>
+        <tr><td>Annual Debt Service</td><td>${$(R.DS)}</td></tr>
+        <tr><td>DSCR</td><td style="color:${dscrCls(R.DSCR)}">${dscrFmt}</td></tr>
+        <tr><td>Debt Yield</td><td>${pct(R.dbtYld)}</td></tr>
+        <tr class="tot"><td>CF After Debt Svc</td><td>${$(R.cfADS)}</td></tr>
+      </table>
+    </div>
+
+    <!-- ── Basis & Break-Even ── -->
+    <div class="card">
+      <div class="c-ttl">Purchase Price</div>
+      <div class="c-val">${$(i.pp)}</div>
+      <div class="c-sub">${psf(R.pricePSF)}</div>
+    </div>
+
+    <div class="card">
+      <div class="c-ttl">Adjusted Basis</div>
+      <div class="c-val">${$(R.basis)}</div>
+      <div class="c-sub">${psf(R.basisPSF)} · Costs: ${$(R.lcTot)}</div>
+    </div>
+
+    <div class="card ${cardTop(100 - R.brkEven, 20, 8)}">
+      <div class="c-ttl">Break-Even Occupancy</div>
+      <div class="c-val ${beCls}">${pct(R.brkEven)}</div>
+      <div class="c-sub">Occupancy to cover all DS</div>
+    </div>
+
+    <!-- ── Sensitivity ── -->
+    <div class="divider">IRR Sensitivity — Rent × Exit Cap</div>
+
+    <div class="card span-all">
+      <div class="c-ttl" style="margin-bottom:8px">
+        Levered IRR Matrix (%) — Hold: ${i.hp} yrs &nbsp;·&nbsp; Base Rent: $${i.rent.toFixed(2)}/SF &nbsp;·&nbsp; Base Cap: ${i.ec}%
+      </div>
+      <div style="overflow-x:auto">${sensTable(i, R)}</div>
+    </div>
+
+    <div class="divider">Equity Multiple Sensitivity — Rent × Exit Cap</div>
+
+    <div class="card span-all">
+      <div class="c-ttl" style="margin-bottom:8px">
+        Equity Multiple Matrix (x) — Hold: ${i.hp} yrs &nbsp;·&nbsp; Base Rent: $${i.rent.toFixed(2)}/SF &nbsp;·&nbsp; Base Cap: ${i.ec}%
+        &nbsp;·&nbsp; <span style="color:var(--green)">≥ 2.0x</span>
+        &nbsp;<span style="color:var(--text-dim)">|</span>&nbsp;
+        <span style="color:var(--yellow)">1.5–2.0x</span>
+        &nbsp;<span style="color:var(--text-dim)">|</span>&nbsp;
+        <span style="color:var(--red)">&lt; 1.5x</span>
+      </div>
+      <div style="overflow-x:auto">${emSensTable(i)}</div>
+    </div>
+
+  `;
+}
+
+recalc();
+</script>
+</body>
+</html>
